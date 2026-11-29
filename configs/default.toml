@@ -1,0 +1,58 @@
+# Yield Curve Deconstruction & Bond Return Forecaster: every research setting lives here.
+# The model list, inputs and hyperparameters were fixed BEFORE any out-of-sample
+# result was looked at. Nothing is tuned on the 2015+ holdout.
+
+[paths]
+data_dir = "data"
+reports_dir = "reports"
+
+[data]
+gsw_url = "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
+acm_url = "https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls"
+fredmd_page = "https://www.stlouisfed.org/research/economists/mccracken/fred-databases"
+fred_url = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+# Daily constant-maturity Treasury par yields (H.15) for the live curve, plus helpers.
+fred_cmt = ["DGS1MO", "DGS3MO", "DGS6MO", "DGS1", "DGS2", "DGS3", "DGS5", "DGS7", "DGS10", "DGS20", "DGS30"]
+fred_other = ["USREC", "DTB3", "TB3MS", "CPILFESL", "CPIAUCSL", "THREEFYTP10", "THREEFY10", "BAMLH0A0HYM2", "VIXCLS"]
+etfs = ["SHY", "IEI", "IEF", "TLH", "TLT"]
+
+[study]
+sample_start = "1971-11-30"   # first month with GSW 10-year zeros plus a year of history
+oos_start = "1990-01-31"      # first out-of-sample forecast (about 18 years of training data)
+holdout_start = "2015-01-31"  # reported separately; nothing is tuned on it
+maturities = [2, 3, 5, 7, 10] # years: excess-return targets (Cochrane-Piazzesi use 2-5)
+horizon = 12                  # months: annual excess returns, sampled monthly (overlapping)
+macro_lag = 1                 # months between a macro month and when it is usable
+min_train = 120               # months before the first fit
+refit_ml = 12                 # machine-learning models are refit every 12 months
+nw_lags = 12                  # Newey-West lags for overlapping annual returns
+
+[models]
+# Fixed before any out-of-sample run. See README "Models".
+list = ["eh", "hist_mean", "fama_bliss", "campbell_shiller", "cp", "pca3", "diebold_li", "acm",
+        "cycle", "ln_macro", "enet", "forest", "mlp", "combo"]
+pca_k = 3
+dl_lambda = 0.0609            # Diebold-Li (2006) loading decay, maturities in months
+cp_forwards = [1, 2, 3, 4, 5]
+cycle_v = 0.987               # Cieslak-Povala discount for trend inflation
+cycle_window = 120            # months in the discounted moving average
+ln_factors = 8                # principal components of the FRED-MD panel
+acm_k = 5                     # ACM: 5 principal components of yields 3 months to 10 years
+seed = 7
+
+[strategy]
+gamma = 5.0                   # mean-variance risk aversion (Thornton-Valente, Gargano et al.)
+var_window = 60               # months of past excess returns for the variance forecast
+w_min = -1.0
+w_max = 2.0
+cost_bps = { 2 = 0.5, 3 = 0.7, 5 = 1.0, 7 = 1.5, 10 = 2.0 }   # one-way cost per unit of notional traded
+etf_cost_bps = 2.0
+cost_sweep = [0, 1, 2, 5, 10, 20]
+
+[rv]
+# PCA-hedged 2s5s10s butterfly, daily, traded the next day.
+window = 504                  # two years of daily yields for the PCA hedge and z-score
+entry_z = 1.5
+exit_z = 0.0
+max_days = 63
+cost_bps = 0.5                # per leg per side, in yield-bp-equivalent of price

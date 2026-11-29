@@ -1,0 +1,11 @@
+{
+ "sharpe_gross": 0.3550844119913305,
+ "sharpe_net": 0.10350161817652362,
+ "bp_per_year_net": 2.3479444968509324,
+ "bp_per_year_gross": 8.002166364976393,
+ "trades": 143,
+ "time_in_market": 0.48255603104373684,
+ "sharpe_net_holdout": -0.4622544248520809,
+ "bp_per_year_net_holdout": -8.185449121906851,
+ "start": "1973-08-21"
+}

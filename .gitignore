@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+# Downloaded vendor data is cached locally and never committed (licensing).
+/data/*
+!/data/.gitkeep
+web/build/
+.ipynb_checkpoints/
+docs/brand/*.html
