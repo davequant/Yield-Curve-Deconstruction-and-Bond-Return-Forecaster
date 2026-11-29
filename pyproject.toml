@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ycbr"
+version = "0.1.0"
+description = "Yield curve deconstruction and bond excess-return forecasting: 14 models raced out of sample on free Fed and FRED data, with real-time macro vintages, costs and published benchmarks."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "requests>=2.28",
+    "xlrd>=2.0",
+    "yfinance>=0.2.40",
+    "plotly>=5.18",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
+app = ["streamlit>=1.46", "jupyter>=1.0", "nbconvert>=7", "nbformat>=5", "ipykernel>=6", "matplotlib>=3.7"]
+
+[project.scripts]
+ycbr = "ycbr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 115
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B905", "B023"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ycbr"]

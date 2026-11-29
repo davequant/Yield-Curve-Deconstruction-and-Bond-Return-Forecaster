@@ -1,0 +1,21 @@
+{
+ "generated": "2026-11-29",
+ "gsw_last": "2026-11-20",
+ "oos_start": "1990-01-31",
+ "holdout_start": "2015-01-31",
+ "last_realised": "2025-10-31",
+ "last_forecast": "2026-10-31",
+ "combo_members": [
+  "fama_bliss",
+  "cp",
+  "pca3",
+  "diebold_li",
+  "acm",
+  "cycle",
+  "ln_macro",
+  "enet",
+  "forest",
+  "mlp"
+ ],
+ "n_vintages": 327
+}

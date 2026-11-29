@@ -1,0 +1,41 @@
+# Runs early each month: downloads the latest Fed curve, FRED and FRED-MD data, re-estimates
+# every model and appends this month's 12-month excess-return forecasts to reports/ledger.csv
+# on main, where the app reads it. Rows are never edited, so the ledger is an untouched
+# forward track record. See src/ycbr/ledger.py.
+name: Monthly forecast ledger
+
+on:
+  schedule:
+    - cron: "0 14 3,10,17 * *"   # a few tries each month; the Fed posts the curve with a lag
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-ledger
+  cancel-in-progress: false
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -e .
+      - name: Download data (no historical vintages needed)
+        run: python -c "from ycbr.config import load_config; from ycbr.data import download_all; download_all(load_config(), refresh=True, vintages=False)"
+      - name: Append this month's forecasts
+        run: ycbr ledger
+      - name: Commit the ledger to main
+        run: |
+          git config user.name "ycbr-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add reports/ledger.csv
+          if git diff --cached --quiet; then echo "ledger unchanged"; exit 0; fi
+          git commit -m "Forecast ledger: $(tail -n 1 reports/ledger.csv | cut -d, -f1)"
+          git push origin HEAD:main
