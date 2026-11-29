@@ -244,7 +244,12 @@ footer ol { margin: 0; padding-left: 20px; display: grid; gap: 4px }
 
 <script id="data" type="application/json">__YCBR_DATA__</script>
 <script>
-(function () {
+// Plotly measures legend text once and caches the result, so draw only after the web fonts are in
+// (or after 3 seconds without them). Otherwise names measured in the fallback font overlap once Inter arrives.
+const fontsIn = document.fonts && document.fonts.load
+  ? Promise.race([Promise.all(["400 11px Inter", "400 12px Inter", "500 12px Inter"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))])
+  : Promise.resolve();
+fontsIn.catch(() => {}).then(function () {
   const D = JSON.parse(document.getElementById("data").textContent);
   const M = D.meta, L = M.labels, MATS = M.maturities;
   const css = getComputedStyle(document.documentElement);
@@ -508,8 +513,14 @@ footer ol { margin: 0; padding-left: 20px; display: grid; gap: 4px }
   const ro = new ResizeObserver(es => es.forEach(e => {
     const w = Math.round(e.contentRect.width); if (w > 0 && seen.get(e.target) !== w) { seen.set(e.target, w); redraw(e.target); } }));
   charts.forEach(el => ro.observe(el));
-  const all = () => charts.forEach(redraw);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  // A full redraw re-measures legend text. Needed when the web font arrives after the first draw (as in the
+  // Streamlit app): Plotly sized each legend entry for the fallback font, so the wider names overlap.
+  const all = () => charts.forEach(el => { if (el.offsetWidth > 0) Plotly.redraw(el); });
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(all);
+    document.fonts.addEventListener("loadingdone", all);
+  }
+  setTimeout(all, 2000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) all(); });
   window.addEventListener("load", all);
   let wasNarrow = narrow();
@@ -518,7 +529,7 @@ footer ol { margin: 0; padding-left: 20px; display: grid; gap: 4px }
   const swap = () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); Plotly.purge("race-chart"); Plotly.purge("ev-chart"); race(); ev(); } };
   window.addEventListener("resize", swap);
   new ResizeObserver(swap).observe(document.querySelector(".wrap"));
-})();
+});
 </script>
 </body>
 </html>
