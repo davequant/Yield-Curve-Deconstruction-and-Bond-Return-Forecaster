@@ -33,11 +33,25 @@ def page_html() -> str:
     return render_page(cfg, ROOT / "web" / "results_page.html")
 
 
+def frame_height() -> int:
+    """Tall enough to show the whole page without its own scrollbar, so only the browser's one remains.
+
+    The page is about 11,800 px tall on a laptop or wider screen and grows as the screen narrows. A
+    phone or tablet gets a taller frame; if a window is narrower still, the frame scrolls as a fallback.
+    """
+    ua = (st.context.headers.get("User-Agent") or "").lower()
+    if "mobile" in ua or "iphone" in ua:
+        return 19300
+    if "ipad" in ua or "tablet" in ua or "android" in ua:
+        return 14500
+    return 12150
+
+
 def results_page() -> None:
     st.markdown("<style>.block-container{padding:0.5rem 0.5rem 0 0.5rem;max-width:100%}"
                 "header[data-testid='stHeader']{background:transparent}</style>", unsafe_allow_html=True)
     try:
-        components.html(page_html(), height=10400, scrolling=True)
+        components.html(page_html(), height=frame_height(), scrolling=True)
     except Exception as e:
         st.error(f"The results could not be built: {e}")
 
